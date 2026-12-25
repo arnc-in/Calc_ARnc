@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calc.ARnc — Advanced Gradient Web Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-1: #0f0c29;
+      --bg-2: #302b63;
+      --bg-3: #24243e;
+      --orb-1: #ff4ecd;
+      --orb-2: #00d2ff;
+      --orb-3: #7f5af0;
+      --accent-grad: linear-gradient(135deg, #ff4ecd 0%, #7f5af0 50%, #00d2ff 100%);
+      --op-grad: linear-gradient(135deg, rgba(127, 90, 240, 0.45), rgba(0, 210, 255, 0.35));
+      --eq-grad: linear-gradient(135deg, #ff4ecd 0%, #ff7a59 50%, #ffd166 100%);
+      --glass: rgba(17, 20, 40, 0.62);
+      --glass-modal: rgba(14, 17, 34, 0.92);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f8fafc;
+      --muted: #a5b4fc;
+      --btn-bg: rgba(255, 255, 255, 0.06);
+      --btn-hover: rgba(255, 255, 255, 0.14);
+      --shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    [data-theme="sunset"] {
+      --bg-1: #1f0a1d;
+      --bg-2: #4a154b;
+      --bg-3: #2b0f26;
+      --orb-1: #ff5f6d;
+      --orb-2: #ffc371;
+      --orb-3: #c471ed;
+      --accent-grad: linear-gradient(135deg, #ff5f6d 0%, #c471ed 50%, #ffc371 100%);
+      --op-grad: linear-gradient(135deg, rgba(255, 95, 109, 0.42), rgba(196, 113, 237, 0.35));
+      --eq-grad: linear-gradient(135deg, #ff5f6d 0%, #ffc371 100%);
+      --muted: #f5b7d2;
+    }
+
+    [data-theme="ocean"] {
+      --bg-1: #041c32;
+      --bg-2: #04293a;
+      --bg-3: #064663;
+      --orb-1: #00f5d4;
+      --orb-2: #00bbf9;
+      --orb-3: #4361ee;
+      --accent-grad: linear-gradient(135deg, #00f5d4 0%, #00bbf9 50%, #4361ee 100%);
+      --op-grad: linear-gradient(135deg, rgba(0, 187, 249, 0.42), rgba(67, 97, 238, 0.38));
+      --eq-grad: linear-gradient(135deg, #00f5d4 0%, #00bbf9 100%);
+      --muted: #90e0ef;
+    }
+
+    [data-theme="emerald"] {
+      --bg-1: #061a14;
+      --bg-2: #0d3b2e;
+      --bg-3: #102a23;
+      --orb-1: #38ef7d;
+      --orb-2: #ffd166;
+      --orb-3: #11998e;
+      --accent-grad: linear-gradient(135deg, #38ef7d 0%, #11998e 50%, #ffd166 100%);
+      --op-grad: linear-gradient(135deg, rgba(56, 239, 125, 0.35), rgba(17, 153, 142, 0.4));
+      --eq-grad: linear-gradient(135deg, #38ef7d 0%, #ffd166 100%);
+      --muted: #a7f3d0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--bg-1), var(--bg-2), var(--bg-3));
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: background 0.5s ease;
+    }
+
+    .bg-orbs {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.5;
+      animation: floatOrb 18s ease-in-out infinite alternate;
+    }
+
+    .orb-1 { width: 460px; height: 460px; background: var(--orb-1); top: -120px; left: -100px; }
+    .orb-2 { width: 420px; height: 420px; background: var(--orb-2); bottom: -120px; right: -80px; animation-delay: -6s; }
+    .orb-3 { width: 340px; height: 340px; background: var(--orb-3); top: 40%; left: 48%; animation-delay: -11s; }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(45px, -35px) scale(1.12); }
+    }
+
+    /* Header */
+    .site-header {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 24px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--accent-grad);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand-title h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: var(--accent-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-title p { font-size: 0.78rem; color: var(--muted); }
+
+    .theme-switcher {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      backdrop-filter: blur(16px);
+    }
+
+    .theme-switcher span {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-right: 2px;
+    }
+
+    .theme-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .theme-dot:hover { transform: scale(1.15); }
+    .theme-dot.active { border-color: #fff; transform: scale(1.15); }
+
+    /* Workspace */
+    .workspace {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px 24px 24px;
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .calc-panel { padding: 22px; }
+
+    .calc-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .pill-group {
+      display: inline-flex;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .pill-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .pill-btn.active {
+      background: var(--accent-grad);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      color: var(--text);
+      letter-spacing: 0.04em;
+    }
+
+    .badge.mem-active {
+      background: var(--accent-grad);
+      border-color: transparent;
+    }
+
+    /* Display */
+    .display-box {
+      position: relative;
+      background: rgba(7, 9, 20, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      min-height: 124px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: right;
+    }
+
+    .display-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .copy-btn {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .copy-btn:hover,
+    .copy-btn.kbd-active {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+
+    .expression {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1rem;
+      color: var(--muted);
+      min-height: 24px;
+      word-break: break-all;
+      flex: 1;
+    }
+
+    .result {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(1.9rem, 4vw, 2.75rem);
+      font-weight: 700;
+      color: #fff;
+      word-break: break-all;
+      line-height: 1.15;
+    }
+
+    .live-preview {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.48);
+      min-height: 18px;
+      margin-top: 4px;
+    }
+
+    /* Keypads */
+    .memory-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .keypad-wrapper {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .keypad-wrapper.sci-open {
+      grid-template-columns: 0.88fr 1.12fr;
+    }
+
+    .sci-grid {
+      display: none;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .keypad-wrapper.sci-open .sci-grid { display: grid; }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .btn {
+      position: relative;
+      border: 1px solid var(--border);
+      background: var(--btn-bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      height: 56px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 0.1s ease, background 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      user-select: none;
+    }
+
+    .btn:hover {
+      background: var(--btn-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    .btn:active,
+    .btn.kbd-active {
+      transform: scale(0.95);
+      background: rgba(255, 255, 255, 0.24);
+      border-color: rgba(255, 255, 255, 0.55);
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.2);
+    }
+
+    .key-hint {
+      position: absolute;
+      top: 4px;
+      right: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.58rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.42);
+      pointer-events: none;
+      line-height: 1;
+    }
+
+    .btn-eq .key-hint { color: rgba(15, 23, 42, 0.58); }
+
+    .btn-sm { height: 38px; font-size: 0.78rem; font-weight: 700; border-radius: 10px; color: var(--muted); }
+    .btn-sci { font-family: 'JetBrains Mono', monospace; font-size: 0.88rem; background: rgba(255, 255, 255, 0.045); color: #e2e8f0; }
+    .btn-op { background: var(--op-grad); font-size: 1.15rem; font-weight: 700; }
+    .btn-danger { background: linear-gradient(135deg, rgba(255, 71, 87, 0.4), rgba(255, 107, 129, 0.25)); color: #ffdde1; }
+
+    .btn-eq {
+      background: var(--eq-grad);
+      border-color: transparent;
+      color: #0f172a;
+      font-size: 1.35rem;
+      font-weight: 800;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .btn-eq:hover { filter: brightness(1.08); }
+
+    /* Side Panel */
+    .side-column { display: flex; flex-direction: column; gap: 20px; }
+
+    .history-panel {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      max-height: 360px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .panel-header h2 { font-size: 1rem; font-weight: 700; }
+
+    .clear-hist-btn {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .clear-hist-btn:hover { background: rgba(255, 71, 87, 0.25); color: #fff; }
+
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 4px;
+    }
+
+    .history-list::-webkit-scrollbar { width: 6px; }
+    .history-list::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 999px; }
+
+    .history-item {
+      background: rgba(0, 0, 0, 0.26);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+      text-align: right;
+    }
+
+    .history-item:hover { background: rgba(255, 255, 255, 0.1); transform: translateX(-3px); }
+
+    .history-expr {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      word-break: break-all;
+    }
+
+    .history-res {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .empty-history {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.86rem;
+      padding: 28px 12px;
+      opacity: 0.8;
+    }
+
+    .guide-panel { padding: 20px; }
+
+    .shortcut-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .shortcut-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.75rem;
+      gap: 6px;
+    }
+
+    .kbd {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      white-space: nowrap;
+    }
+
+    /* Footer with Bottom-Right About & Privacy Buttons */
+    .site-footer {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px 24px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .footer-info {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: auto;
+    }
+
+    .footer-btn {
+      border: 1px solid var(--border);
+      background: var(--glass);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 9px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(14px);
+      transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .footer-btn:hover {
+      background: var(--accent-grad);
+      border-color: transparent;
+      color: #fff;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Article Modals (About & Privacy) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(5, 7, 18, 0.76);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 860px;
+      max-height: 88vh;
+      background: var(--glass-modal);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 20px 26px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .modal-title-wrap h2 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      background: var(--accent-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .modal-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .modal-close {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .modal-close:hover {
+      background: rgba(255, 71, 87, 0.35);
+    }
+
+    .modal-body {
+      padding: 26px 30px 34px;
+      overflow-y: auto;
+      line-height: 1.75;
+      color: #e2e8f0;
+      font-size: 0.96rem;
+    }
+
+    .modal-body::-webkit-scrollbar { width: 8px; }
+    .modal-body::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.22); border-radius: 999px; }
+
+    .modal-body h3 {
+      font-size: 1.14rem;
+      font-weight: 700;
+      color: #fff;
+      margin: 24px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .modal-body h3:first-child { margin-top: 0; }
+    .modal-body p { margin-bottom: 14px; color: #cbd5e1; }
+    .modal-body ul { margin: 0 0 16px 22px; color: #cbd5e1; }
+    .modal-body li { margin-bottom: 6px; }
+    .modal-body code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85em;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: #fff;
+    }
+
+    @media (max-width: 980px) {
+      .workspace { grid-template-columns: 1fr; }
+      .history-panel { max-height: 300px; }
+    }
+
+    @media (max-width: 640px) {
+      .keypad-wrapper.sci-open { grid-template-columns: 1fr; }
+      .sci-grid { grid-template-columns: repeat(4, 1fr); }
+      .btn { height: 52px; font-size: 0.98rem; }
+      .shortcut-grid { grid-template-columns: 1fr; }
+      .modal-body { padding: 20px; }
+    }
+  </style>
+</head>
+<body data-theme="aurora">
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Website Header -->
+  <header class="site-header">
+    <div class="brand">
+      <div class="brand-logo">∑</div>
+      <div class="brand-title">
+        <h1>Calc.ARnc</h1>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <div class="theme-switcher" aria-label="Color Theme Switcher">
+        <span>Theme (h)</span>
+        <button class="theme-dot active" data-theme-pick="aurora" title="Aurora Prism" style="background: linear-gradient(135deg, #ff4ecd, #00d2ff);"></button>
+        <button class="theme-dot" data-theme-pick="sunset" title="Sunset Neon" style="background: linear-gradient(135deg, #ff5f6d, #ffc371);"></button>
+        <button class="theme-dot" data-theme-pick="ocean" title="Cyber Ocean" style="background: linear-gradient(135deg, #00f5d4, #4361ee);"></button>
+        <button class="theme-dot" data-theme-pick="emerald" title="Emerald Pulse" style="background: linear-gradient(135deg, #38ef7d, #ffd166);"></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Calculator Card -->
+    <section class="card calc-panel" aria-label="Scientific Calculator">
+      <div class="calc-topbar">
+        <div class="pill-group" title="Toggle View (v)">
+          <button class="pill-btn active" id="modeSciBtn">Scientific</button>
+          <button class="pill-btn" id="modeStdBtn">Standard</button>
+        </div>
+
+        <div class="pill-group" id="angleGroup" title="Toggle DEG / RAD (d)">
+          <button class="pill-btn active" data-angle="DEG">DEG</button>
+          <button class="pill-btn" data-angle="RAD">RAD</button>
+        </div>
+
+        <div class="status-badges">
+          <span class="badge" id="memBadge">MEM: 0</span>
+        </div>
+      </div>
+
+      <!-- Display -->
+      <div class="display-box">
+        <div class="display-top">
+          <button class="copy-btn" id="copyBtn" title="Copy Result (y)">Copy (y)</button>
+          <div class="expression" id="expressionDisplay"></div>
+        </div>
+        <div class="result" id="resultDisplay">0</div>
+        <div class="live-preview" id="livePreview"></div>
+      </div>
+
+      <!-- Memory Functions -->
+      <div class="memory-row">
+        <button class="btn btn-sm" data-mem="MC" data-kbd="z" title="Memory Clear (z)">MC<span class="key-hint">z</span></button>
+        <button class="btn btn-sm" data-mem="MR" data-kbd="x" title="Memory Recall (x)">MR<span class="key-hint">x</span></button>
+        <button class="btn btn-sm" data-mem="M+" data-kbd="]" title="Memory Add (])">M+<span class="key-hint">]</span></button>
+        <button class="btn btn-sm" data-mem="M-" data-kbd="[" title="Memory Subtract ([)">M-<span class="key-hint">[</span></button>
+        <button class="btn btn-sm" data-mem="MS" data-kbd="\" title="Memory Store (\)">MS<span class="key-hint">\</span></button>
+      </div>
+
+      <!-- Keypads -->
+      <div class="keypad-wrapper sci-open" id="keypadWrapper">
+        <!-- Scientific Keys -->
+        <div class="sci-grid" id="sciGrid">
+          <button class="btn btn-sci" data-insert="sin(" data-kbd="s" title="Sine (s)">sin<span class="key-hint">s</span></button>
+          <button class="btn btn-sci" data-insert="cos(" data-kbd="c" title="Cosine (c)">cos<span class="key-hint">c</span></button>
+          <button class="btn btn-sci" data-insert="tan(" data-kbd="t" title="Tangent (t)">tan<span class="key-hint">t</span></button>
+
+          <button class="btn btn-sci" data-insert="asin(" data-kbd="S" title="Arcsine (Shift+S)">sin⁻¹<span class="key-hint">S</span></button>
+          <button class="btn btn-sci" data-insert="acos(" data-kbd="C" title="Arccosine (Shift+C)">cos⁻¹<span class="key-hint">C</span></button>
+          <button class="btn btn-sci" data-insert="atan(" data-kbd="T" title="Arctangent (Shift+T)">tan⁻¹<span class="key-hint">T</span></button>
+
+          <button class="btn btn-sci" data-insert="log(" data-kbd="l" title="Log10 (l)">log<span class="key-hint">l</span></button>
+          <button class="btn btn-sci" data-insert="ln(" data-kbd="L" title="Natural Log (Shift+L)">ln<span class="key-hint">L</span></button>
+          <button class="btn btn-sci" data-insert="sqrt(" data-kbd="r" title="Square Root (r)">√x<span class="key-hint">r</span></button>
+
+          <button class="btn btn-sci" data-insert="^2" data-kbd="q" title="Square (q)">x²<span class="key-hint">q</span></button>
+          <button class="btn btn-sci" data-insert="^" data-kbd="^" title="Power (^)">xʸ<span class="key-hint">^</span></button>
+          <button class="btn btn-sci" data-insert="!" data-kbd="!" title="Factorial (!)">x!<span class="key-hint">!</span></button>
+
+          <button class="btn btn-sci" data-insert="(" data-kbd="(" title="Open Parenthesis (()">(<span class="key-hint">(</span></button>
+          <button class="btn btn-sci" data-insert=")" data-kbd=")" title="Close Parenthesis ())">)<span class="key-hint">)</span></button>
+          <button class="btn btn-sci" data-insert="abs(" data-kbd="|" title="Absolute Value (|)">|x|<span class="key-hint">|</span></button>
+
+          <button class="btn btn-sci" data-insert="π" data-kbd="p" title="Pi (p)">π<span class="key-hint">p</span></button>
+          <button class="btn btn-sci" data-insert="e" data-kbd="e" title="Euler's Number (e)">e<span class="key-hint">e</span></button>
+          <button class="btn btn-sci" data-action="ans" data-kbd="a" title="Last Answer (a)">ANS<span class="key-hint">a</span></button>
+        </div>
+
+        <!-- Standard Keys -->
+        <div class="main-grid">
+          <button class="btn btn-danger" data-action="clear" data-kbd="Escape" title="All Clear (Esc / Del)">AC<span class="key-hint">Esc</span></button>
+          <button class="btn btn-danger" data-action="backspace" data-kbd="Backspace" title="Backspace">⌫<span class="key-hint">⌫</span></button>
+          <button class="btn btn-op" data-insert="%" data-kbd="%" title="Percent (%)">%<span class="key-hint">%</span></button>
+          <button class="btn btn-op" data-insert="/" data-kbd="/" title="Divide (/)">÷<span class="key-hint">/</span></button>
+
+          <button class="btn" data-insert="7" data-kbd="7">7<span class="key-hint">7</span></button>
+          <button class="btn" data-insert="8" data-kbd="8">8<span class="key-hint">8</span></button>
+          <button class="btn" data-insert="9" data-kbd="9">9<span class="key-hint">9</span></button>
+          <button class="btn btn-op" data-insert="*" data-kbd="*" title="Multiply (*)">×<span class="key-hint">*</span></button>
+
+          <button class="btn" data-insert="4" data-kbd="4">4<span class="key-hint">4</span></button>
+          <button class="btn" data-insert="5" data-kbd="5">5<span class="key-hint">5</span></button>
+          <button class="btn" data-insert="6" data-kbd="6">6<span class="key-hint">6</span></button>
+          <button class="btn btn-op" data-insert="-" data-kbd="-" title="Subtract (-)">−<span class="key-hint">-</span></button>
+
+          <button class="btn" data-insert="1" data-kbd="1">1<span class="key-hint">1</span></button>
+          <button class="btn" data-insert="2" data-kbd="2">2<span class="key-hint">2</span></button>
+          <button class="btn" data-insert="3" data-kbd="3">3<span class="key-hint">3</span></button>
+          <button class="btn btn-op" data-insert="+" data-kbd="+" title="Add (+)">+<span class="key-hint">+</span></button>
+
+          <button class="btn" data-action="negate" data-kbd="n" title="Negate (n)">±<span class="key-hint">n</span></button>
+          <button class="btn" data-insert="0" data-kbd="0">0<span class="key-hint">0</span></button>
+          <button class="btn" data-insert="." data-kbd=".">.<span class="key-hint">.</span></button>
+          <button class="btn btn-eq" data-action="equals" data-kbd="Enter" title="Equals (Enter / =)">=<span class="key-hint">↵</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Side Panel -->
+    <aside class="side-column">
+      <section class="card history-panel" aria-label="Calculation History">
+        <div class="panel-header">
+          <h2>History Tape</h2>
+          <button class="clear-hist-btn" id="clearHistoryBtn" title="Clear History (k)">Clear (k)</button>
+        </div>
+        <div class="history-list" id="historyList">
+          <div class="empty-history">Your recent calculations will appear here. Click any entry to reuse it.</div>
+        </div>
+      </section>
+
+      <section class="card guide-panel" aria-label="Keyboard Shortcuts">
+        <div class="panel-header" style="margin-bottom: 4px;">
+          <h2>All Keyboard Controls</h2>
+        </div>
+        <div class="shortcut-grid">
+          <div class="shortcut-item"><span>Calculate / Clear</span><span class="kbd">↵ / Esc</span></div>
+          <div class="shortcut-item"><span>Delete / Negate</span><span class="kbd">⌫ / n</span></div>
+          <div class="shortcut-item"><span>sin / cos / tan</span><span class="kbd">s / c / t</span></div>
+          <div class="shortcut-item"><span>Inverse Trig</span><span class="kbd">S / C / T</span></div>
+          <div class="shortcut-item"><span>log / ln / √x</span><span class="kbd">l / L / r</span></div>
+          <div class="shortcut-item"><span>x² / xʸ / x! / |x|</span><span class="kbd">q / ^ / ! / |</span></div>
+          <div class="shortcut-item"><span>π / e / ANS</span><span class="kbd">p / e / a</span></div>
+          <div class="shortcut-item"><span>MC / MR / MS</span><span class="kbd">z / x / \</span></div>
+          <div class="shortcut-item"><span>M+ / M−</span><span class="kbd">] / [</span></div>
+          <div class="shortcut-item"><span>Sci / DEG / Theme</span><span class="kbd">v / d / h</span></div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <!-- Website Footer with Bottom-Right About & Privacy Buttons -->
+  <footer class="site-footer">
+    <div class="footer-info">
+      Calc.ARnc Web Calculator • 100% Client-Side • Safe Expression Engine
+    </div>
+    <div class="footer-actions">
+      <button class="footer-btn" id="openAboutBtn" type="button">About</button>
+      <button class="footer-btn" id="openPrivacyBtn" type="button">Privacy</button>
+    </div>
+  </footer>
+
+  <!-- ABOUT MODAL (~2000 words) -->
+  <div class="modal-backdrop" id="aboutModal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <h2 id="aboutTitle">About Calc.ARnc</h2>
+          <div class="modal-meta" id="aboutMeta">Architecture, Design Philosophy &amp; Mathematical Engineering</div>
+        </div>
+        <button class="modal-close" data-close-modal="aboutModal" type="button">Close (Esc)</button>
+      </div>
+      <div class="modal-body" id="aboutBody">
+        <h3>1. Our Vision: Redefining the Browser-Based Calculator</h3>
+        <p>
+          Calc.ARnc was conceived with a straightforward yet ambitious objective: to prove that a browser-based scientific calculator does not have to look or feel like an afterthought. For decades, web calculators have fallen into one of two extremes. On one side sit bare-bones utilities that offer little more than four-function arithmetic wrapped in sterile gray boxes; on the other side sit bloated portals cluttered with intrusive banner advertisements, distracting sidebars, slow server round-trips, and sluggish scripts. Neither experience respects the focus of students, engineers, financial analysts, developers, designers, or everyday problem-solvers who simply want fast, trustworthy answers inside a thoughtfully crafted workspace.
+        </p>
+        <p>
+          Calc.ARnc bridges that divide by uniting rigorous computational engineering with expressive chromatic design. Rather than packaging itself as an installable platform-locked application that demands app-store approvals or background permissions, Calc.ARnc is built natively for the open web. Open any modern desktop or mobile browser, load the page, and every instrument—scientific trigonometry, logarithmic scales, factorials, memory registers, live expression previews, persistent calculation history, and complete keyboard control—is immediately ready at zero latency.
+        </p>
+        <p>
+          Whether you are verifying an integration step in calculus, computing compound interest rates, checking signal attenuation in decibels, converting angular ratios, or balancing household budgets, Calc.ARnc treats every calculation as worthy of clarity, speed, and visual poise.
+        </p>
+
+        <h3>2. Design Philosophy: Chromatic Glassmorphism &amp; Visual Ergonomics</h3>
+        <p>
+          Human attention is finite, and visual fatigue is real—especially during long study sessions or late-night analytical work. Calc.ARnc embraces a dark-first chromatic glassmorphism aesthetic intentionally calibrated for contrast, legibility, and calm focus. Behind the primary workspace, soft luminous gradient orbs drift gently across deep cosmic tones, establishing depth without stealing attention from the numbers in front of you.
+        </p>
+        <p>
+          Every surface layer follows clear visual hierarchy. The display screen sits inside a high-contrast recessed frame with crisp monospace typography (<code>JetBrains Mono</code>) so digits like <code>0</code> and <code>8</code> or operators like <code>+</code> and <code>÷</code> remain unmistakably distinct at a glance. Meanwhile, interface labels, mode switches, and explanatory panels use geometric sans-serif typography (<code>Inter</code>) for effortless scanning. Functional color coding further reduces cognitive load: numeric keys remain neutral, arithmetic operators glow with subtle translucent gradients, destructive actions such as clear and backspace carry restrained rose highlights, and the equals key radiates a high-salience gradient anchor so your eye always knows where an expression concludes.
+        </p>
+        <p>
+          Because personal preference and ambient lighting vary widely, Calc.ARnc ships with four curated live gradient themes—<strong>Aurora Prism</strong>, <strong>Sunset Neon</strong>, <strong>Cyber Ocean</strong>, and <strong>Emerald Pulse</strong>. Switching themes updates every CSS custom property across the background mesh, operator accents, active badges, and call-to-action highlights instantaneously, without reloading the page or interrupting your active calculation.
+        </p>
+
+        <h3>3. The Mathematical Engine: Safe Recursive-Descent Parsing</h3>
+        <p>
+          Beneath its vibrant surface, Calc.ARnc operates on a custom-engineered mathematical tokenizer and recursive-descent parser written from scratch in pure JavaScript. Many casual web calculators rely on JavaScript’s built-in <code>eval()</code> function or dynamic <code>Function()</code> constructors to compute user input. That shortcut is notorious for two major flaws: it introduces unnecessary security risks if malformed strings are ever evaluated, and it forces users into rigid programming syntax rather than natural mathematical notation.
+        </p>
+        <p>
+          Calc.ARnc eliminates those compromises entirely. Whenever you type or click an expression, it passes through a deterministic multi-stage pipeline:
+        </p>
+        <ul>
+          <li><strong>Lexical Tokenization:</strong> Raw characters are scanned sequentially and grouped into strongly typed tokens—floating-point numbers, named constants (<code>π</code> and <code>e</code>), mathematical functions (<code>sin</code>, <code>cos</code>, <code>tan</code>, <code>asin</code>, <code>acos</code>, <code>atan</code>, <code>log</code>, <code>ln</code>, <code>sqrt</code>, <code>abs</code>), and operators (<code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>^</code>, <code>%</code>, <code>!</code>, parentheses). Malformed decimal sequences such as double dots are rejected cleanly at this stage.</li>
+          <li><strong>Implicit Multiplication Expansion:</strong> Real mathematics rarely writes every multiplication sign explicitly. Calc.ARnc inspects adjacent tokens and automatically inserts multiplication operators wherever natural math implies them. Expressions like <code>2π</code>, <code>3(4+5)</code>, <code>(2+3)(4+5)</code>, <code>5sin(30)</code>, or <code>4!2</code> evaluate exactly as a mathematician expects.</li>
+          <li><strong>Precedence-Aware Grammar:</strong> The recursive-descent parser enforces strict mathematical operator precedence: parentheses and function calls at the highest level, followed by postfix operators (<code>!</code> and <code>%</code>), right-associative exponentiation (<code>^</code>), unary signs (<code>+</code> and <code>-</code>), multiplication and division, and finally addition and subtraction. Right-associative exponentiation ensures that chained powers such as <code>2^3^2</code> evaluate as <code>2^(3^2) = 512</code> rather than the incorrect left-to-right interpretation.</li>
+          <li><strong>Auto-Closing Parentheses:</strong> If you are halfway through typing a nested expression—such as <code>sqrt(16 + 9</code>—Calc.ARnc’s live preview and evaluation helper mentally balances unclosed trailing parentheses so you receive instant feedback without premature syntax errors.</li>
+        </ul>
+
+        <h3>4. Floating-Point Mitigation, Precision &amp; Domain Safety</h3>
+        <p>
+          Every developer and scientist eventually encounters the quirks of IEEE-754 binary floating-point arithmetic, where simple decimal expressions like <code>0.1 + 0.2</code> produce <code>0.30000000000000004</code> in raw computer hardware, or where <code>sin(30°)</code> evaluates to <code>0.49999999999999994</code>. While those tiny rounding artifacts are inherent to how modern processors represent base-2 fractions, they are jarring and unhelpful on a human-facing calculator.
+        </p>
+        <p>
+          Calc.ARnc applies calibrated precision normalization (<code>toPrecision(12)</code>) prior to display formatting, cleanly eliminating spurious trailing binary noise while preserving twelve significant digits of genuine accuracy. Extremely large or microscopic outputs automatically transition into clean scientific notation (e.g., <code>1.25e+15</code>) so results never overflow awkwardly or lose magnitude context.
+        </p>
+        <p>
+          Equally important is explicit domain validation. Rather than returning cryptic <code>NaN</code> or silent <code>Infinity</code> values, Calc.ARnc guards every sensitive mathematical boundary:
+        </p>
+        <ul>
+          <li>Dividing by zero triggers a clear <code>Division by 0</code> status rather than corrupting chained calculations.</li>
+          <li>Logarithmic functions (<code>log</code> and <code>ln</code>) validate strictly positive inputs and report <code>Domain Error</code> for zero or negative arguments.</li>
+          <li>Square roots validate non-negative inputs within the real domain.</li>
+          <li>Inverse trigonometric functions (<code>sin⁻¹</code> and <code>cos⁻¹</code>) enforce the closed interval <code>[-1, 1]</code>.</li>
+          <li>Tangent near vertical asymptotes (such as <code>90°</code> or <code>π/2</code> radians) detects near-zero cosine denominators and reports <code>Undefined</code> instead of displaying misleading astronomical artifacts from floating-point inaccuracy.</li>
+          <li>Factorials enforce non-negative integer inputs and guard against numeric overflow above <code>170!</code>, keeping results deterministic and safe.</li>
+        </ul>
+
+        <h3>5. Scientific Mode, Trigonometry &amp; Angle Disciplines</h3>
+        <p>
+          Different disciplines speak different angular languages. Mechanical engineers, surveyors, navigators, and secondary-school physics students work predominantly in <strong>Degrees (DEG)</strong>, whereas calculus, differential equations, Fourier analysis, and computer graphics rely almost exclusively on <strong>Radians (RAD)</strong>. A mismatch between expected and active angle modes is one of the most common sources of subtle calculation mistakes.
+        </p>
+        <p>
+          Calc.ARnc makes angular state unmistakable. A prominent segmented toggle at the top of the workspace displays whether <code>DEG</code> or <code>RAD</code> is active, and switching modes immediately recalculates the live preview if an expression is currently entered. In addition, users who prefer an uncluttered workspace for quick everyday arithmetic can switch from <strong>Scientific</strong> to <strong>Standard</strong> mode with a single click or keystroke (<code>v</code>), collapsing the eighteen-key scientific matrix while preserving full access to percentages, negation, memory registers, and history.
+        </p>
+
+        <h3>6. Keyboard-First Engineering &amp; Tactile Feedback</h3>
+        <p>
+          Mouse and touch interactions are essential on tablets and phones, yet power users working on laptops and desktop workstations move exponentially faster when their hands never leave the keyboard. Calc.ARnc was engineered from the ground up so that <strong>every single button on the calculator—without exception—has a dedicated, conflict-free keyboard shortcut</strong>.
+        </p>
+        <p>
+          To eliminate memorization guesswork, each button displays a subtle monospace shortcut hint in its upper-right corner. Numbers, decimal points, arithmetic operators, parentheses, powers, and factorials map directly to their natural keys. Trigonometric and logarithmic functions map intuitively to mnemonic letters (<code>s</code> for sine, <code>c</code> for cosine, <code>t</code> for tangent, <code>l</code> for common log, <code>r</code> for square root, <code>q</code> for square, <code>p</code> for pi), while shifted uppercase keys (<code>S</code>, <code>C</code>, <code>T</code>, <code>L</code>) invoke inverse trigonometric functions and natural logarithms. Even memory registers (<code>z</code>, <code>x</code>, <code>]</code>, <code>[</code>, <code>\</code>), view modes (<code>v</code>), angle units (<code>d</code>), copy-to-clipboard (<code>y</code>), theme cycling (<code>h</code>), and history clearing (<code>k</code>) operate seamlessly from the keyboard.
+        </p>
+        <p>
+          Whenever a key is pressed, Calc.ARnc flashes the corresponding on-screen button with an illuminated press state and automatically blurs button focus after mouse clicks. That subtle detail prevents one of the most annoying bugs in web calculators—where pressing <code>Enter</code> accidentally re-clicks the last mouse-clicked digit instead of evaluating the equals button.
+        </p>
+
+        <h3>7. Live Preview, Memory Bank &amp; Persistent History Tape</h3>
+        <p>
+          Modern calculation is rarely a single isolated step; it is an iterative dialogue. Calc.ARnc supports that workflow through three tightly integrated productivity tools:
+        </p>
+        <ul>
+          <li><strong>Real-Time Live Preview:</strong> As you assemble complex multi-term expressions, Calc.ARnc continuously evaluates the valid prefix beneath the main display, helping you catch misplaced parentheses or sign errors before you even commit the calculation.</li>
+          <li><strong>Five-Function Memory Register:</strong> Full support for <code>MC</code> (Memory Clear), <code>MR</code> (Memory Recall), <code>M+</code> (Add to Memory), <code>M-</code> (Subtract from Memory), and <code>MS</code> (Store Current Result) lets you accumulate intermediate subtotals across disparate formulas. A dynamic <code>MEM</code> badge lights up in gradient accent whenever a non-zero value is stored so you never forget an active register.</li>
+          <li><strong>Clickable History Tape:</strong> Every completed evaluation is appended to the History Tape alongside its exact formatted expression and resulting value. Clicking any past item restores it directly into the active display for inspection, editing, or reuse. History is persisted locally in your browser so refreshing your tab does not erase your recent trail of thought, and a single click—or the <code>k</code> key—wipes it clean whenever you want a fresh slate.</li>
+        </ul>
+
+        <h3>8. Accessibility, Performance &amp; Future Roadmap</h3>
+        <p>
+          Calc.ARnc is built on semantic HTML5 landmarks, descriptive ARIA labels, responsive CSS Grid layouts that adapt fluidly from widescreen monitors to handheld viewports, and zero heavy JavaScript frameworks. Because there are no bloated runtime bundles or external calculation APIs, total page logic executes in microseconds and works reliably even on modest hardware or offline after load.
+        </p>
+        <p>
+          Looking ahead, our roadmap prioritizes enhancements that deepen mathematical utility without compromising simplicity: programmable user constants, unit and currency conversion drawers, interactive 2D function graphing overlaid on the glass canvas, base-N programmer modes (binary, octal, hexadecimal, and bitwise operations), and optional LaTeX export for academic reporting. Throughout every future iteration, Calc.ARnc will stay faithful to its founding principles: instant web availability, fearless color, mathematical integrity, and complete respect for the user’s focus.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRIVACY POLICY MODAL (~2000 words) -->
+  <div class="modal-backdrop" id="privacyModal" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <h2 id="privacyTitle">Privacy Policy</h2>
+          <div class="modal-meta" id="privacyMeta">Effective Date: Current Session • Zero-Tracking Client-Side Commitment</div>
+        </div>
+        <button class="modal-close" data-close-modal="privacyModal" type="button">Close (Esc)</button>
+      </div>
+      <div class="modal-body" id="privacyBody">
+        <h3>1. Introduction &amp; Our Core Privacy Commitment</h3>
+        <p>
+          Welcome to Calc.ARnc. Your privacy is not treated here as a legal afterthought or a toggle buried deep inside a settings menu—it is a foundational architectural property of how this website is engineered. When you perform calculations, whether they involve routine arithmetic, academic coursework, proprietary engineering tolerances, or sensitive personal financial figures, those numbers belong strictly to you.
+        </p>
+        <p>
+          This Privacy Policy explains in plain, unambiguous language how Calc.ARnc operates, what happens to the expressions and values you enter, what limited technical interactions occur with your web browser, how third-party static typography assets behave, and what controls you hold at every moment. Unlike commercial calculator portals that monetize visitor attention through behavioral profiling, cross-site tracking pixels, or data brokerage, Calc.ARnc is designed from top to bottom as a self-contained, zero-tracking, client-side web utility.
+        </p>
+
+        <h3>2. Zero-Collection Architecture &amp; Client-Side Execution</h3>
+        <p>
+          Every mathematical calculation performed inside Calc.ARnc runs <strong>100% locally inside your own web browser’s JavaScript runtime</strong> on your personal device. When you type digits, invoke scientific functions, store values in the memory bank, toggle themes, or press equals, no network request is generated and no data packet leaves your computer, tablet, or smartphone.
+        </p>
+        <p>
+          Specifically, Calc.ARnc does <strong>not</strong> collect, transmit, log, store on remote servers, sell, rent, or share any of the following categories of information:
+        </p>
+        <ul>
+          <li><strong>Calculation Inputs &amp; Results:</strong> Your expressions, numbers, intermediate previews, memory register values (<code>MC</code>, <code>MR</code>, <code>M+</code>, <code>M-</code>, <code>MS</code>), and final answers never leave your device.</li>
+          <li><strong>Personal Identifiers:</strong> Calc.ARnc does not request or collect names, email addresses, usernames, passwords, phone numbers, billing information, or user accounts.</li>
+          <li><strong>Device &amp; Network Fingerprinting:</strong> We do not deploy browser fingerprinting scripts, canvas fingerprinting, audio-context profiling, battery-status reads, or persistent hardware identifiers.</li>
+          <li><strong>Behavioral Telemetry:</strong> We do not record keystrokes for analytics, track mouse movements, capture session replays, or monitor which scientific functions or themes you prefer.</li>
+          <li><strong>Location Data:</strong> Calc.ARnc never requests GPS coordinates, Wi-Fi triangulation, or IP-based geolocation profiles.</li>
+        </ul>
+        <p>
+          Because there is no backend database, user account system, or analytics ingestion server tied to Calc.ARnc’s calculator logic, it is technically impossible for us to inspect, reconstruct, or disclose your calculation activity.
+        </p>
+
+        <h3>3. Local Storage (<code>localStorage</code>) &amp; Session Persistence</h3>
+        <p>
+          To provide a convenient History Tape that survives accidental page refreshes or closed tabs, Calc.ARnc uses a standard browser feature known as Web Storage (specifically <code>window.localStorage</code>). When you complete a calculation by pressing <code>=</code> or <code>Enter</code>, the formatted expression and resulting value are saved locally on your device under the storage key <code>Calc.ARnc_history</code> (capped at your 30 most recent entries).
+        </p>
+        <p>
+          Understanding how <code>localStorage</code> differs from tracking cookies is important:
+        </p>
+        <ul>
+          <li><strong>Strictly On-Device:</strong> Data placed in <code>localStorage</code> resides solely inside your browser’s local profile directory on your own hard drive or mobile flash storage. Unlike HTTP cookies, <code>localStorage</code> values are never automatically attached to network headers or transmitted to web servers.</li>
+          <li><strong>User-Controlled Lifespan:</strong> Your history remains on your device purely for your convenience until you choose to clear it.</li>
+          <li><strong>Instant Erasure:</strong> Clicking the <strong>Clear</strong> button on the History Tape—or pressing the <code>k</code> shortcut key—immediately empties your calculation history array in memory and invokes <code>localStorage.removeItem("Calc.ARnc_history")</code>, permanently deleting that stored record from your browser.</li>
+          <li><strong>Private / Incognito Browsing:</strong> If you open Calc.ARnc in a Private or Incognito browser window, your browser automatically discards all <code>localStorage</code> entries the moment you close that private session.</li>
+        </ul>
+        <p>
+          Memory register values (<code>MEM</code>), active color theme selections, angle modes (<code>DEG</code> / <code>RAD</code>), and Scientific/Standard layout states are held strictly in volatile page memory (RAM) for your active tab and reset cleanly whenever the page is closed or reloaded.
+        </p>
+
+        <h3>4. Clipboard API &amp; User-Initiated Copy Actions</h3>
+        <p>
+          Calc.ARnc includes a <strong>Copy (y)</strong> button located inside the display header so you can transfer calculated results smoothly into spreadsheets, documents, emails, or code editors. This feature interacts with your system clipboard via the standard browser <code>navigator.clipboard.writeText()</code> interface.
+        </p>
+        <p>
+          In strict adherence to modern browser security models and user privacy:
+        </p>
+        <ul>
+          <li>Calc.ARnc <strong>only writes</strong> to your clipboard at the exact instant you explicitly click the Copy button or press the <code>y</code> shortcut key.</li>
+          <li>Calc.ARnc <strong>never reads</strong> from your clipboard. We never inspect, capture, or monitor anything you have previously copied from other websites or applications.</li>
+          <li>If your browser environment restricts clipboard access (for instance, due to strict local file permissions or custom privacy extensions), Calc.ARnc gracefully catches the refusal and informs you via the button label without crashing or retrying silently in the background.</li>
+        </ul>
+
+        <h3>5. Third-Party Resources &amp; Font Delivery</h3>
+        <p>
+          While Calc.ARnc’s entire mathematical engine, layout styling, and interactive scripts reside self-contained within this single HTML document, the default stylesheet references two open-source font families—<code>Inter</code> and <code>JetBrains Mono</code>—hosted via Google Fonts (<code>fonts.googleapis.com</code> and <code>fonts.gstatic.com</code>) to ensure crisp typographic legibility across operating systems.
+        </p>
+        <p>
+          When your browser loads those stylesheet and font files from Google’s content delivery network, standard HTTP request metadata—such as your IP address, browser user-agent string, and the requested font URL—is necessarily transmitted to Google’s servers so the font files can be delivered back to your browser. According to Google Fonts’ published privacy documentation, the Google Fonts API logs aggregate font usage metrics without setting authentication cookies or associating font requests with personal Google accounts.
+        </p>
+        <p>
+          If you operate in a strict air-gapped environment or prefer zero external network requests of any kind, Calc.ARnc continues to function at 100% capability even if external font hosts are blocked by a firewall, content blocker, or offline network state. Built-in system font fallbacks (<code>-apple-system, BlinkMacSystemFont, sans-serif</code> and default system monospace fonts) take over seamlessly without affecting any calculation, shortcut, or visual layout. You may also remove the Google Fonts <code>&lt;link&gt;</code> tags from your local copy of <code>index.html</code> at any time for total offline isolation.
+        </p>
+
+        <h3>6. Cookies, Analytics, Advertising &amp; Telemetry</h3>
+        <p>
+          Calc.ARnc sets <strong>zero first-party cookies</strong> and embeds <strong>zero third-party cookies</strong>. Because no cookies are used for tracking, advertising, or cross-site identification, you will never be interrupted by deceptive consent banners or dark-pattern preference dialogs while trying to do math.
+        </p>
+        <p>
+          Furthermore, Calc.ARnc contains no Google Analytics, no Meta/Facebook Pixel, no crash-reporting SDKs, no A/B testing trackers, and no programmatic ad networks. Your screen remains clean, quiet, and dedicated exclusively to calculation.
+        </p>
+
+        <h3>7. Data Security &amp; Expression Sandboxing</h3>
+        <p>
+          Security and privacy reinforce one another. Even on a client-side website, careless handling of user input can expose users to Cross-Site Scripting (XSS) or unsafe code execution vulnerabilities. Calc.ARnc safeguards your session through strict defensive coding practices:
+        </p>
+        <ul>
+          <li><strong>No Arbitrary Code Evaluation:</strong> User expressions are never passed into <code>eval()</code>, <code>new Function()</code>, or <code>setTimeout(string)</code>. Instead, our custom lexer accepts only strictly validated mathematical digits, decimal points, recognized mathematical function names, constants, and operators.</li>
+          <li><strong>Safe DOM Rendering:</strong> Display expressions, results, and history entries are rendered safely without injecting executable scripts, and unknown tokens are immediately rejected prior to computation.</li>
+          <li><strong>Zero External Script Dependencies:</strong> Calc.ARnc does not pull third-party JavaScript libraries from external CDNs, eliminating supply-chain script injection risks from compromised external packages.</li>
+        </ul>
+        <p>
+          If you deploy this single-file website on your own web hosting provider (such as GitHub Pages, Netlify, Vercel, Cloudflare Pages, or an internal corporate intranet), please ensure your hosting configuration serves the site over encrypted <strong>HTTPS</strong> and applies standard web server logs hygiene in accordance with your organization’s policies.
+        </p>
+
+        <h3>8. Your Privacy Rights &amp; How to Erase Local Data</h3>
+        <p>
+          Because Calc.ARnc stores zero personal information on external servers, you retain immediate, unilateral control over every trace of activity on your device. At any moment, you can exercise full control over your local workspace by following any of these steps:
+        </p>
+        <ul>
+          <li><strong>Clear History In-App:</strong> Click the <strong>Clear</strong> button in the History Tape panel or press the <code>k</code> key to wipe <code>Calc.ARnc_history</code> instantly.</li>
+          <li><strong>Reset Memory &amp; Active Display:</strong> Press <code>Esc</code> (or click <strong>AC</strong>) to clear the current expression, and press <code>z</code> (or click <strong>MC</strong>) to zero out the memory register.</li>
+          <li><strong>Browser Site-Data Controls:</strong> In Chrome, Edge, Firefox, or Safari, you can inspect or clear site data via your browser’s Developer Tools (Application &rarr; Local Storage) or Site Settings &rarr; Clear Data.</li>
+          <li><strong>Block Storage Completely:</strong> If you configure your browser to block site storage or run Calc.ARnc in an ephemeral Private Window, zero history will persist after you close your tab.</li>
+        </ul>
+
+        <h3>9. Children’s Privacy &amp; International Compliance</h3>
+        <p>
+          Calc.ARnc is a general-audience educational and professional calculation tool suitable for learners of all ages, including students in primary, secondary, and university classrooms. Consistent with the principles of the Children’s Online Privacy Protection Act (COPPA), the European Union’s General Data Protection Regulation (GDPR), the UK GDPR, and the California Consumer Privacy Act (CCPA / CPRA), Calc.ARnc does not knowingly or unknowingly collect, process, profile, or monetize personal data from children or adults.
+        </p>
+        <p>
+          Because no personal data is collected, stored on remote servers, sold, or shared with third parties, traditional data-subject risks—such as unauthorized server breaches, unwanted marketing communications, or cross-border personal data transfers—are avoided by design. Users across all jurisdictions receive the exact same uncompromising privacy baseline automatically.
+        </p>
+
+        <h3>10. Updates to This Policy &amp; Contact</h3>
+        <p>
+          If future updates introduce optional features that interact with browser capabilities—such as importing or exporting calculation history files, saving custom user-defined unit presets, or rendering local graphs—this Privacy Policy will be updated concurrently inside the website so you always have transparent visibility into how your browser environment is used. Any modifications to Calc.ARnc will preserve our core pledge: client-side execution first, zero covert telemetry, and absolute respect for user autonomy.
+        </p>
+        <p>
+          If you are hosting or customizing a copy of Calc.ARnc for an educational institution, engineering team, or public domain, you are encouraged to review your own web server’s access-log retention settings and adjust this notice with your organization’s contact point if applicable. Thank you for trusting Calc.ARnc as your daily computational companion. 
+          <p>Contact us: Website: Ultimate Studio.ARnc Privacy / Support Email: arncdeveloper1@gmail.com</p>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // State
+      let expression = "";
+      let lastResult = "0";
+      let lastAnswer = 0;
+      let memoryValue = 0;
+      let angleMode = "DEG";
+      let justEvaluated = false;
+      let history = JSON.parse(localStorage.getItem("Calc.ARnc_history") || "[]");
+      const themes = ["aurora", "sunset", "ocean", "emerald"];
+
+      // Elements
+      const exprEl = document.getElementById("expressionDisplay");
+      const resEl = document.getElementById("resultDisplay");
+      const previewEl = document.getElementById("livePreview");
+      const memBadge = document.getElementById("memBadge");
+      const historyListEl = document.getElementById("historyList");
+      const keypadWrapper = document.getElementById("keypadWrapper");
+      const modeSciBtn = document.getElementById("modeSciBtn");
+      const modeStdBtn = document.getElementById("modeStdBtn");
+      const copyBtn = document.getElementById("copyBtn");
+      const clearHistBtn = document.getElementById("clearHistoryBtn");
+
+      // Modal Elements
+      const aboutModal = document.getElementById("aboutModal");
+      const privacyModal = document.getElementById("privacyModal");
+      const openAboutBtn = document.getElementById("openAboutBtn");
+      const openPrivacyBtn = document.getElementById("openPrivacyBtn");
+
+      // Display exact word counts in modal headers
+      function updateWordCountMeta(bodyId, metaId, label) {
+        const text = document.getElementById(bodyId).innerText.trim();
+        const words = text ? text.split(/\s+/).length : 0;
+        const mins = Math.max(1, Math.round(words / 200));
+        document.getElementById(metaId).textContent = `${label} • ${words.toLocaleString()} words • ~${mins} min read`;
+      }
+      updateWordCountMeta("aboutBody", "aboutMeta", "Architecture & Design");
+      updateWordCountMeta("privacyBody", "privacyMeta", "Client-Side Privacy Commitment");
+
+      function openModal(modal) {
+        closeAllModals();
+        modal.classList.add("open");
+        const body = modal.querySelector(".modal-body");
+        if (body) body.scrollTop = 0;
+      }
+
+      function closeAllModals() {
+        aboutModal.classList.remove("open");
+        privacyModal.classList.remove("open");
+      }
+
+      function isModalOpen() {
+        return aboutModal.classList.contains("open") || privacyModal.classList.contains("open");
+      }
+
+      openAboutBtn.addEventListener("click", () => { openModal(aboutModal); openAboutBtn.blur(); });
+      openPrivacyBtn.addEventListener("click", () => { openModal(privacyModal); openPrivacyBtn.blur(); });
+
+      document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+        btn.addEventListener("click", closeAllModals);
+      });
+
+      [aboutModal, privacyModal].forEach((backdrop) => {
+        backdrop.addEventListener("click", (e) => {
+          if (e.target === backdrop) closeAllModals();
+        });
+      });
+
+      // =========================================================
+      // Safe Mathematical Tokenizer & Recursive-Descent Parser
+      // =========================================================
+      const FUNCTIONS = {
+        sin: (x) => Math.sin(angleMode === "DEG" ? (x * Math.PI) / 180 : x),
+        cos: (x) => Math.cos(angleMode === "DEG" ? (x * Math.PI) / 180 : x),
+        tan: (x) => {
+          const rad = angleMode === "DEG" ? (x * Math.PI) / 180 : x;
+          if (Math.abs(Math.cos(rad)) < 1e-12) throw new Error("Undefined");
+          return Math.tan(rad);
+        },
+        asin: (x) => {
+          if (x < -1 || x > 1) throw new Error("Domain Error");
+          const res = Math.asin(x);
+          return angleMode === "DEG" ? (res * 180) / Math.PI : res;
+        },
+        acos: (x) => {
+          if (x < -1 || x > 1) throw new Error("Domain Error");
+          const res = Math.acos(x);
+          return angleMode === "DEG" ? (res * 180) / Math.PI : res;
+        },
+        atan: (x) => {
+          const res = Math.atan(x);
+          return angleMode === "DEG" ? (res * 180) / Math.PI : res;
+        },
+        log: (x) => {
+          if (x <= 0) throw new Error("Domain Error");
+          return Math.log10(x);
+        },
+        ln: (x) => {
+          if (x <= 0) throw new Error("Domain Error");
+          return Math.log(x);
+        },
+        sqrt: (x) => {
+          if (x < 0) throw new Error("Domain Error");
+          return Math.sqrt(x);
+        },
+        abs: (x) => Math.abs(x),
+      };
+
+      function factorial(n) {
+        if (n < 0 || !Number.isInteger(n)) throw new Error("Domain Error");
+        if (n > 170) throw new Error("Overflow");
+        let res = 1;
+        for (let i = 2; i <= n; i++) res *= i;
+        return res;
+      }
+
+      function tokenize(input) {
+        const tokens = [];
+        let i = 0;
+        while (i < input.length) {
+          const ch = input[i];
+          if (ch === " ") { i++; continue; }
+
+          if (/[0-9.]/.test(ch)) {
+            let numStr = "";
+            let dotCount = 0;
+            while (i < input.length && /[0-9.]/.test(input[i])) {
+              if (input[i] === ".") dotCount++;
+              if (dotCount > 1) throw new Error("Syntax Error");
+              numStr += input[i++];
+            }
+            if (numStr === ".") throw new Error("Syntax Error");
+            tokens.push({ type: "NUM", value: parseFloat(numStr) });
+            continue;
+          }
+
+          if (ch === "π") {
+            tokens.push({ type: "NUM", value: Math.PI });
+            i++;
+            continue;
+          }
+
+          if (/[a-zA-Z]/.test(ch)) {
+            let id = "";
+            while (i < input.length && /[a-zA-Z]/.test(input[i])) {
+              id += input[i++];
+            }
+            if (id === "e") {
+              tokens.push({ type: "NUM", value: Math.E });
+            } else if (FUNCTIONS[id]) {
+              tokens.push({ type: "FUNC", value: id });
+            } else {
+              throw new Error("Unknown Token");
+            }
+            continue;
+          }
+
+          if ("+-*/^()%!".includes(ch)) {
+            tokens.push({ type: "OP", value: ch });
+            i++;
+            continue;
+          }
+
+          throw new Error("Invalid Char");
+        }
+
+        const expanded = [];
+        for (let j = 0; j < tokens.length; j++) {
+          const curr = tokens[j];
+          const prev = expanded[expanded.length - 1];
+          if (prev) {
+            const prevIsVal =
+              prev.type === "NUM" ||
+              (prev.type === "OP" && (prev.value === ")" || prev.value === "!" || prev.value === "%"));
+            const currStartsVal =
+              curr.type === "NUM" ||
+              curr.type === "FUNC" ||
+              (curr.type === "OP" && curr.value === "(");
+            if (prevIsVal && currStartsVal) {
+              expanded.push({ type: "OP", value: "*" });
+            }
+          }
+          expanded.push(curr);
+        }
+        return expanded;
+      }
+
+      function evaluateExpression(rawExpr) {
+        if (!rawExpr.trim()) return 0;
+        const tokens = tokenize(rawExpr);
+        let pos = 0;
+        const peek = () => tokens[pos];
+        const consume = () => tokens[pos++];
+
+        function parseAddSub() {
+          let left = parseMulDiv();
+          while (peek() && peek().type === "OP" && (peek().value === "+" || peek().value === "-")) {
+            const op = consume().value;
+            const right = parseMulDiv();
+            left = op === "+" ? left + right : left - right;
+          }
+          return left;
+        }
+
+        function parseMulDiv() {
+          let left = parseUnary();
+          while (peek() && peek().type === "OP" && (peek().value === "*" || peek().value === "/")) {
+            const op = consume().value;
+            const right = parseUnary();
+            if (op === "/") {
+              if (right === 0) throw new Error("Division by 0");
+              left /= right;
+            } else {
+              left *= right;
+            }
+          }
+          return left;
+        }
+
+        function parseUnary() {
+          if (peek() && peek().type === "OP" && (peek().value === "+" || peek().value === "-")) {
+            const op = consume().value;
+            const val = parseUnary();
+            return op === "-" ? -val : val;
+          }
+          return parsePower();
+        }
+
+        function parsePower() {
+          let base = parsePostfix();
+          if (peek() && peek().type === "OP" && peek().value === "^") {
+            consume();
+            const exp = parseUnary();
+            base = Math.pow(base, exp);
+          }
+          return base;
+        }
+
+        function parsePostfix() {
+          let val = parsePrimary();
+          while (peek() && peek().type === "OP" && (peek().value === "!" || peek().value === "%")) {
+            const op = consume().value;
+            val = op === "!" ? factorial(val) : val / 100;
+          }
+          return val;
+        }
+
+        function parsePrimary() {
+          const tok = peek();
+          if (!tok) throw new Error("Unexpected End");
+
+          if (tok.type === "NUM") {
+            consume();
+            return tok.value;
+          }
+
+          if (tok.type === "FUNC") {
+            const fnName = consume().value;
+            if (!peek() || peek().value !== "(") throw new Error("Expected '('");
+            consume();
+            const arg = parseAddSub();
+            if (!peek() || peek().value !== ")") throw new Error("Expected ')'");
+            consume();
+            return FUNCTIONS[fnName](arg);
+          }
+
+          if (tok.type === "OP" && tok.value === "(") {
+            consume();
+            const val = parseAddSub();
+            if (!peek() || peek().value !== ")") throw new Error("Expected ')'");
+            consume();
+            return val;
+          }
+
+          throw new Error("Syntax Error");
+        }
+
+        const result = parseAddSub();
+        if (pos < tokens.length) throw new Error("Syntax Error");
+        if (!Number.isFinite(result)) throw new Error("Math Error");
+        return parseFloat(result.toPrecision(12));
+      }
+
+      function formatDisplayExpr(expr) {
+        return expr.replace(/\*/g, "×").replace(/\//g, "÷").replace(/-/g, "−");
+      }
+
+      function formatNumber(num) {
+        if (Math.abs(num) >= 1e12 || (num !== 0 && Math.abs(num) < 1e-8)) {
+          return num.toExponential(6).replace(/\.?0+e/, "e");
+        }
+        return String(num);
+      }
+
+      function autoCloseParens(expr) {
+        let open = 0;
+        for (const ch of expr) {
+          if (ch === "(") open++;
+          else if (ch === ")") open--;
+        }
+        return open > 0 ? expr + ")".repeat(open) : expr;
+      }
+
+      function updateUI() {
+        exprEl.textContent = formatDisplayExpr(expression);
+        resEl.textContent = lastResult;
+
+        if (expression.trim() && !justEvaluated) {
+          try {
+            const val = evaluateExpression(autoCloseParens(expression));
+            previewEl.textContent = "= " + formatNumber(val);
+          } catch {
+            previewEl.textContent = "";
+          }
+        } else {
+          previewEl.textContent = "";
+        }
+
+        memBadge.textContent = `MEM: ${formatNumber(memoryValue)}`;
+        memBadge.classList.toggle("mem-active", memoryValue !== 0);
+      }
+
+      function renderHistory() {
+        if (!history.length) {
+          historyListEl.innerHTML =
+            '<div class="empty-history">Your recent calculations will appear here. Click any entry to reuse it.</div>';
+          return;
+        }
+        historyListEl.innerHTML = history
+          .map(
+            (item, idx) => `
+            <div class="history-item" data-hist-idx="${idx}" title="Click to reuse">
+              <div class="history-expr">${formatDisplayExpr(item.expr)}</div>
+              <div class="history-res">= ${item.result}</div>
+            </div>
+          `
+          )
+          .join("");
+      }
+
+      function insertToken(token) {
+        const isOperator = "+-*/^%!".includes(token) || token === "^2";
+        if (justEvaluated) {
+          expression = isOperator ? String(lastAnswer) : "";
+          justEvaluated = false;
+        }
+        expression += token;
+        updateUI();
+      }
+
+      function computeResult() {
+        if (!expression.trim()) return;
+        try {
+          const closedExpr = autoCloseParens(expression);
+          const val = evaluateExpression(closedExpr);
+          const formatted = formatNumber(val);
+
+          history.unshift({ expr: closedExpr, result: formatted });
+          if (history.length > 30) history.pop();
+          localStorage.setItem("Calc.ARnc_history", JSON.stringify(history));
+          renderHistory();
+
+          lastAnswer = val;
+          lastResult = formatted;
+          expression = closedExpr;
+          justEvaluated = true;
+          updateUI();
+        } catch (err) {
+          lastResult = err.message || "Error";
+          previewEl.textContent = "";
+          resEl.textContent = lastResult;
+          justEvaluated = true;
+        }
+      }
+
+      function handleAction(action) {
+        if (action === "clear") {
+          expression = "";
+          lastResult = "0";
+          justEvaluated = false;
+          updateUI();
+        } else if (action === "backspace") {
+          if (justEvaluated) {
+            expression = "";
+            justEvaluated = false;
+          } else {
+            expression = expression.slice(0, -1);
+          }
+          updateUI();
+        } else if (action === "equals") {
+          computeResult();
+        } else if (action === "ans") {
+          insertToken(String(lastAnswer));
+        } else if (action === "negate") {
+          if (!expression) {
+            expression = "-";
+          } else if (expression.startsWith("-")) {
+            expression = expression.slice(1);
+          } else {
+            expression = "-(" + expression + ")";
+          }
+          justEvaluated = false;
+          updateUI();
+        }
+      }
+
+      function handleMemory(cmd) {
+        const currentNum = parseFloat(lastResult);
+        const validNum = Number.isFinite(currentNum) ? currentNum : 0;
+        if (cmd === "MC") memoryValue = 0;
+        else if (cmd === "MR") insertToken(String(memoryValue));
+        else if (cmd === "M+") memoryValue = parseFloat((memoryValue + validNum).toPrecision(12));
+        else if (cmd === "M-") memoryValue = parseFloat((memoryValue - validNum).toPrecision(12));
+        else if (cmd === "MS") memoryValue = validNum;
+        updateUI();
+      }
+
+      function setMode(sci) {
+        modeSciBtn.classList.toggle("active", sci);
+        modeStdBtn.classList.toggle("active", !sci);
+        keypadWrapper.classList.toggle("sci-open", sci);
+      }
+
+      function setAngle(mode) {
+        angleMode = mode;
+        document.querySelectorAll("[data-angle]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.angle === mode);
+        });
+        updateUI();
+      }
+
+      function setTheme(themeName) {
+        document.body.setAttribute("data-theme", themeName);
+        document.querySelectorAll("[data-theme-pick]").forEach((d) => {
+          d.classList.toggle("active", d.dataset.themePick === themeName);
+        });
+      }
+
+      async function copyResult() {
+        try {
+          await navigator.clipboard.writeText(lastResult);
+          copyBtn.textContent = "Copied!";
+          setTimeout(() => (copyBtn.textContent = "Copy (y)"), 1400);
+        } catch {
+          copyBtn.textContent = "Failed";
+          setTimeout(() => (copyBtn.textContent = "Copy (y)"), 1400);
+        }
+      }
+
+      function flashButton(el) {
+        if (!el) return;
+        el.classList.add("kbd-active");
+        setTimeout(() => el.classList.remove("kbd-active"), 140);
+      }
+
+      // Mouse Click Bindings
+      document.querySelectorAll("[data-insert]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          insertToken(btn.dataset.insert);
+          btn.blur();
+        });
+      });
+
+      document.querySelectorAll("[data-action]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          handleAction(btn.dataset.action);
+          btn.blur();
+        });
+      });
+
+      document.querySelectorAll("[data-mem]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          handleMemory(btn.dataset.mem);
+          btn.blur();
+        });
+      });
+
+      modeSciBtn.addEventListener("click", () => { setMode(true); modeSciBtn.blur(); });
+      modeStdBtn.addEventListener("click", () => { setMode(false); modeStdBtn.blur(); });
+
+      document.querySelectorAll("[data-angle]").forEach((btn) => {
+        btn.addEventListener("click", () => { setAngle(btn.dataset.angle); btn.blur(); });
+      });
+
+      document.querySelectorAll("[data-theme-pick]").forEach((dot) => {
+        dot.addEventListener("click", () => { setTheme(dot.dataset.themePick); dot.blur(); });
+      });
+
+      historyListEl.addEventListener("click", (e) => {
+        const itemEl = e.target.closest("[data-hist-idx]");
+        if (!itemEl) return;
+        const item = history[Number(itemEl.dataset.histIdx)];
+        if (item) {
+          expression = item.expr;
+          lastResult = item.result;
+          justEvaluated = false;
+          updateUI();
+        }
+      });
+
+      clearHistBtn.addEventListener("click", () => {
+        history = [];
+        localStorage.removeItem("Calc.ARnc_history");
+        renderHistory();
+        clearHistBtn.blur();
+      });
+
+      copyBtn.addEventListener("click", () => {
+        copyResult();
+        copyBtn.blur();
+      });
+
+      // =========================================================
+      // Complete Keyboard Support
+      // =========================================================
+      const keyMap = new Map();
+      document.querySelectorAll("[data-kbd]").forEach((btn) => {
+        keyMap.set(btn.dataset.kbd, btn);
+      });
+
+      window.addEventListener("keydown", (e) => {
+        // Handle open modal first
+        if (isModalOpen()) {
+          if (e.key === "Escape") {
+            e.preventDefault();
+            closeAllModals();
+          }
+          return;
+        }
+
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        const k = e.key;
+
+        if (keyMap.has(k)) {
+          e.preventDefault();
+          const btn = keyMap.get(k);
+          flashButton(btn);
+          if (btn.dataset.insert) insertToken(btn.dataset.insert);
+          else if (btn.dataset.action) handleAction(btn.dataset.action);
+          else if (btn.dataset.mem) handleMemory(btn.dataset.mem);
+          return;
+        }
+
+        if (k === "=") {
+          e.preventDefault();
+          flashButton(keyMap.get("Enter"));
+          handleAction("equals");
+        } else if (k === "Delete") {
+          e.preventDefault();
+          flashButton(keyMap.get("Escape"));
+          handleAction("clear");
+        } else if (k === "d") {
+          e.preventDefault();
+          setAngle(angleMode === "DEG" ? "RAD" : "DEG");
+        } else if (k === "v") {
+          e.preventDefault();
+          setMode(!keypadWrapper.classList.contains("sci-open"));
+        } else if (k === "y") {
+          e.preventDefault();
+          flashButton(copyBtn);
+          copyResult();
+        } else if (k === "h") {
+          e.preventDefault();
+          const curr = document.body.getAttribute("data-theme");
+          const next = themes[(themes.indexOf(curr) + 1) % themes.length];
+          setTheme(next);
+        } else if (k === "k") {
+          e.preventDefault();
+          flashButton(clearHistBtn);
+          history = [];
+          localStorage.removeItem("Calc.ARnc_history");
+          renderHistory();
+        }
+      });
+
+      // Init
+      renderHistory();
+      updateUI();
+    })();
+  </script>
+</body>
+</html>
